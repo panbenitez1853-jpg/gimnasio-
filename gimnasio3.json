@@ -1,0 +1,22 @@
+{
+  "name": "GymTracker",
+  "short_name": "GymTracker",
+  "description": "Control diario de entrenamiento en el gimnasio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f1a",
+  "theme_color": "#4CAF50",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "[via.placeholder.com](https://via.placeholder.com/192x192/4CAF50/ffffff?text=💪)",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "[via.placeholder.com](https://via.placeholder.com/512x512/4CAF50/ffffff?text=💪)",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

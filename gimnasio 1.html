@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#1a1a2e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="GymTracker"/>
+  <title>GymTracker</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- PANTALLA PRINCIPAL -->
+  <div id="screen-home" class="screen active">
+    <div class="header">
+      <h1>💪 GymTracker</h1>
+      <p class="subtitle">Selecciona el día de hoy</p>
+    </div>
+    <div class="day-list">
+      <button class="day-btn" onclick="openDay(0)">
+        <span class="day-icon">🦵</span>
+        <div class="day-info">
+          <span class="day-name">Lunes</span>
+          <span class="day-focus">Piernas + Hombros · Fuerza</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+      <button class="day-btn" onclick="openDay(1)">
+        <span class="day-icon">💪</span>
+        <div class="day-info">
+          <span class="day-name">Martes</span>
+          <span class="day-focus">Pecho + Tríceps · Fuerza + Volumen</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+      <button class="day-btn" onclick="openDay(2)">
+        <span class="day-icon">🦵</span>
+        <div class="day-info">
+          <span class="day-name">Miércoles</span>
+          <span class="day-focus">Piernas + Core · Volumen + Definición</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+      <button class="day-btn" onclick="openDay(3)">
+        <span class="day-icon">🔙</span>
+        <div class="day-info">
+          <span class="day-name">Jueves</span>
+          <span class="day-focus">Espalda + Bíceps · Fuerza + Volumen</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+      <button class="day-btn" onclick="openDay(4)">
+        <span class="day-icon">🦵</span>
+        <div class="day-info">
+          <span class="day-name">Viernes</span>
+          <span class="day-focus">Piernas + Hombros · Volumen + Definición</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+      <button class="day-btn saturday" onclick="openDay(5)">
+        <span class="day-icon">🔄</span>
+        <div class="day-info">
+          <span class="day-name">Sábado</span>
+          <span class="day-focus">Full Body Funcional + Cardio</span>
+        </div>
+        <span class="arrow">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE SESIÓN -->
+  <div id="screen-day" class="screen">
+    <div class="header">
+      <button class="back-btn" onclick="goHome()">← Volver</button>
+      <h2 id="day-title"></h2>
+      <p id="day-focus" class="subtitle"></p>
+    </div>
+
+    <!-- TEMPORIZADOR -->
+    <div id="timer-box" class="timer-box hidden">
+      <p id="timer-exercise-name" class="timer-label"></p>
+      <p class="timer-sublabel">Próxima serie en:</p>
+      <div id="timer-count" class="timer-count">0:00</div>
+      <div class="timer-bar-bg">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+      <button class="skip-btn" onclick="skipTimer()">Saltar descanso ⏭</button>
+    </div>
+
+    <!-- LISTA DE EJERCICIOS -->
+    <div id="exercise-list" class="exercise-list"></div>
+  </div>
+
+  <script>
+    // ─── DATOS DEL PLAN ───────────────────────────────────────────────
+    const plan = [
+      {
+        day: "Lunes", focus: "Piernas + Hombros · Fuerza",
+        exercises: [
+          { name: "Sentadilla con barra",        sets: 5, reps: "5",      rest: 180, note: "Fuerza base — peso máximo controlado" },
+          { name: "Prensa de piernas",           sets: 4, reps: "8",      rest: 120, note: "Pies separados a la anchura de caderas" },
+          { name: "Extensiones de cuádriceps",   sets: 3, reps: "12",     rest: 90,  note: "Contracción máxima arriba" },
+          { name: "Curl femoral tumbado",        sets: 3, reps: "12",     rest: 90,  note: "Movimiento lento en la bajada" },
+          { name: "Press militar con barra",     sets: 4, reps: "6",      rest: 150, note: "Core apretado, sin arquear espalda" },
+          { name: "Elevaciones laterales",       sets: 4, reps: "15",     rest: 60,  note: "Codos ligeramente flexionados" },
+          { name: "Elevaciones frontales",       sets: 3, reps: "12",     rest: 60,  note: "Alterna brazos o simultáneo" }
+        ]
+      },
+      {
+        day: "Martes", focus: "Pecho + Tríceps · Fuerza + Volumen",
+        exercises: [
+          { name: "Press banca con barra",              sets: 5, reps: "5",   rest: 180, note: "Escápulas juntas y abajo" },
+          { name: "Press banca inclinado mancuernas",   sets: 4, reps: "8",   rest: 120, note: "45° de inclinación" },
+          { name: "Aperturas en polea cruzada",         sets: 3, reps: "15",  rest: 60,  note: "Cruce a la altura del ombligo" },
+          { name: "Fondos en paralelas (lastrado)",     sets: 4, reps: "8",   rest: 120, note: "Ligera inclinación hacia adelante" },
+          { name: "Extensión tríceps polea alta",       sets: 3, reps: "12",  rest: 75,  note: "Codos pegados al cuerpo" },
+          { name: "Press francés con barra Z",          sets: 3, reps: "10",  rest: 90,  note: "Codos fijos, movimiento limpio" }
+        ]
+      },
+      {
+        day: "Miércoles", focus: "Piernas + Core · Volumen + Definición",
+        exercises: [
+          { name: "Peso muerto rumano",              sets: 4, reps: "8",      rest: 120, note: "Espalda neutra, caderas atrás" },
+          { name: "Zancadas con mancuernas",         sets: 4, reps: "12",     rest: 90,  note: "Paso largo, rodilla sin tocar suelo" },
+          { name: "Leg press pie estrecho",          sets: 3, reps: "15",     rest: 75,  note: "Trabaja aductores internos" },
+          { name: "Curl femoral sentado",            sets: 3, reps: "12",     rest: 75,  note: "Rango completo de movimiento" },
+          { name: "Elevación de gemelos de pie",     sets: 5, reps: "20",     rest: 60,  note: "Pausa de 2 seg arriba" },
+          { name: "Plancha",                         sets: 4, reps: "45 seg", rest: 60,  note: "Cuerpo recto, glúteos apretados" },
+          { name: "Rueda abdominal",                 sets: 3, reps: "12",     rest: 75,  note: "Movimiento lento y controlado" }
+        ]
+      },
+      {
+        day: "Jueves", focus: "Espalda + Bíceps · Fuerza + Volumen",
+        exercises: [
+          { name: "Peso muerto convencional",    sets: 5, reps: "5",    rest: 180, note: "Técnica perfecta ante todo" },
+          { name: "Remo con barra",              sets: 4, reps: "6",    rest: 150, note: "Tira hacia el ombligo" },
+          { name: "Dominadas lastradas",         sets: 4, reps: "6-8",  rest: 120, note: "Rango completo, sin balanceo" },
+          { name: "Jalón al pecho en polea",     sets: 3, reps: "12",   rest: 90,  note: "Tira hacia la clavícula" },
+          { name: "Remo en polea baja",          sets: 3, reps: "12",   rest: 90,  note: "Pecho erguido, codos hacia atrás" },
+          { name: "Curl con barra Z",            sets: 4, reps: "8",    rest: 100, note: "Sin balanceo de caderas" },
+          { name: "Curl martillo mancuernas",    sets: 3, reps: "12",   rest: 75,  note: "Antebrazo neutro todo el recorrido" }
+        ]
+      },
+      {
+        day: "Viernes", focus: "Piernas + Hombros · Volumen + Definición",
+        exercises: [
+          { name: "Hack squat",                         sets: 4, reps: "10", rest: 105, note: "Pies adelantados para más glúteo" },
+          { name: "Bulgarian split squat",              sets: 4, reps: "10", rest: 105, note: "Pie trasero elevado, torso recto" },
+          { name: "Extensiones cuádriceps unilateral",  sets: 3, reps: "15", rest: 60,  note: "Corrige asimetrías" },
+          { name: "Curl femoral de pie unilateral",     sets: 3, reps: "15", rest: 60,  note: "Concentración máxima" },
+          { name: "Press Arnold",                       sets: 4, reps: "10", rest: 90,  note: "Rotación completa en cada rep" },
+          { name: "Pájaro con mancuernas",              sets: 4, reps: "15", rest: 60,  note: "Espalda paralela al suelo" },
+          { name: "Face pulls en polea",                sets: 3, reps: "15", rest: 60,  note: "Polea alta, tira hacia la cara" }
+        ]
+      },
+      {
+        day: "Sábado", focus: "Full Body Funcional + Cardio (Rotatorio)",
+        exercises: [
+          { name: "Sentadilla goblet",          sets: 3, reps: "15",     rest: 60, note: "Mancuerna al pecho, espalda recta" },
+          { name: "Press banca mancuernas",     sets: 3, reps: "12",     rest: 75, note: "Control en la bajada" },
+          { name: "Remo mancuerna unilateral",  sets: 3, reps: "12",     rest: 75, note: "Apoya rodilla en banco" },
+          { name: "Zancadas con rotación",      sets: 3, reps: "12",     rest: 75, note: "Rota hacia la pierna delantera" },
+          { name: "Plancha lateral",            sets: 3, reps: "40 seg", rest: 60, note: "Cadera alta, cuerpo recto" },
+          { name: "HIIT cinta o bici",          sets: 1, reps: "20 min", rest: 0,  note: "30 seg fuerte / 30 seg suave" }
+        ]
+      }
+    ];
+
+    // ─── ESTADO ────────────────────────────────────────────────────────
+    let currentDay = null;
+    let timerInterval = null;
+    let timerTotal = 0;
+    let timerLeft = 0;
+    let seriesProgress = {};  // { "ejercicio-índice": seriesCompletadas }
+
+    // ─── NAVEGACIÓN ────────────────────────────────────────────────────
+    function openDay(index) {
+      currentDay = index;
+      seriesProgress = {};
+      document.getElementById("day-title").textContent = plan[index].day;
+      document.getElementById("day-focus").textContent = plan[index].focus;
+      renderExercises(index);
+      showScreen("screen-day");
+      hideTimer();
+    }
+
+    function goHome() {
+      stopTimer();
+      showScreen("screen-home");
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // ─── RENDERIZAR EJERCICIOS ─────────────────────────────────────────
+    function renderExercises(dayIndex) {
+      const list = document.getElementById("exercise-list");
+      list.innerHTML = "";
+      plan[dayIndex].exercises.forEach((ex, i) => {
+        const key = `${dayIndex}-${i}`;
+        const done = seriesProgress[key] || 0;
+        const card = document.createElement("div");
+        card.className = "exercise-card";
+        card.id = `card-${i}`;
+        card.innerHTML = `
+          <div class="ex-header">
+            <span class="ex-number">${i + 1}</span>
+            <div class="ex-info">
+              <span class="ex-name">${ex.name}</span>
+              <span class="ex-sets">${ex.sets} series × ${ex.reps} reps</span>
+              <span class="ex-rest">⏱ ${formatRest(ex.rest)}</span>
+              <span class="ex-note">${ex.note}</span>
+            </div>
+          </div>
+          <div class="series-tracker">
+            <div class="series-dots" id="dots-${i}">
+              ${renderDots(ex.sets, done)}
+            </div>
+            <button class="serie-btn ${done >= ex.sets ? 'done' : ''}"
+              id="btn-${i}"
+              onclick="completeSerie(${dayIndex}, ${i})"
+              ${done >= ex.sets ? 'disabled' : ''}>
+              ${done >= ex.sets ? '✅ Completado' : '✓ Serie completada'}
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderDots(total, done) {
+      let html = "";
+      for (let i = 0; i < total; i++) {
+        html += `<span class="dot ${i < done ? 'filled' : ''}"></span>`;
+      }
+      return html;
+    }
+
+    function formatRest(s) {
+      if (s === 0) return "Sin descanso";
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return m > 0 ? `${m}m ${sec > 0 ? sec + "s" : ""} de descanso` : `${sec}s de descanso`;
+    }
+
+    // ─── SERIE COMPLETADA ──────────────────────────────────────────────
+    function completeSerie(dayIndex, exIndex) {
+      const key = `${dayIndex}-${exIndex}`;
+      const ex = plan[dayIndex].exercises[exIndex];
+      seriesProgress[key] = (seriesProgress[key] || 0) + 1;
+      const done = seriesProgress[key];
+
+      // Actualizar puntos
+      document.getElementById(`dots-${exIndex}`).innerHTML = renderDots(ex.sets, done);
+
+      // Si completó todas las series
+      if (done >= ex.sets) {
+        const btn = document.getElementById(`btn-${exIndex}`);
+        btn.textContent = "✅ Completado";
+        btn.classList.add("done");
+        btn.disabled = true;
+      }
+
+      // Lanzar temporizador si hay descanso
+      if (ex.rest > 0) {
+        startTimer(ex.name, ex.rest);
+      }
+    }
+
+    // ─── TEMPORIZADOR ──────────────────────────────────────────────────
+    function startTimer(exerciseName, seconds) {
+      stopTimer();
+      timerTotal = seconds;
+      timerLeft = seconds;
+
+      document.getElementById("timer-exercise-name").textContent = `⏱ ${exerciseName}`;
+      document.getElementById("timer-box").classList.remove("hidden");
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timerLeft--;
+        updateTimerDisplay();
+        if (timerLeft <= 0) {
+          stopTimer();
+          finishTimer();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timerLeft / 60);
+      const s = timerLeft % 60;
+      const display = document.getElementById("timer-count");
+      display.textContent = `${m}:${String(s).padStart(2, "0")}`;
+      display.className = "timer-count" + (timerLeft <= 10 ? " warning" : "");
+
+      const pct = ((timerTotal - timerLeft) / timerTotal) * 100;
+      document.getElementById("timer-bar").style.width = pct + "%";
+    }
+
+    function finishTimer() {
+      document.getElementById("timer-count").textContent = "¡A por ella! 💥";
+      vibrate();
+      setTimeout(hideTimer, 2500);
+    }
+
+    function skipTimer() {
+      stopTimer();
+      hideTimer();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function hideTimer() {
+      document.getElementById("timer-box").classList.add("hidden");
+    }
+
+    function vibrate() {
+      if ("vibrate" in navigator) {
+        navigator.vibrate([400, 200, 400]);
+      }
+    }
+  </script>
+</body>
+</html>
